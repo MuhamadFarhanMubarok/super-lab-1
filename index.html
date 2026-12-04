@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muhamad Farhan Mubarok | Network Engineering & Lab Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              accent: '#06b6d4',
+              emerald: '#10b981'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f3f4f6;
+      background-image: radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08), transparent 35%),
+                        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.06), transparent 35%);
+    }
+
+    /* Proteksi Anti Copy-Paste */
+    .anti-copy {
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      user-select: none !important;
+      -webkit-touch-callout: none !important;
+    }
+
+    /* Watermark Dinamis */
+    .watermark-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+      opacity: 0.06;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3.5rem;
+      padding: 2rem;
+      transform: rotate(-18deg) scale(1.25);
+    }
+
+    .watermark-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+
+    @media print {
+      body { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-gray-800/80 bg-[#090d16]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center text-gray-950 font-mono font-bold text-sm shadow-lg shadow-cyan-500/20">
+          &gt;_
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">Muhamad Farhan Mubarok</h1>
+          <p class="text-[11px] font-mono text-cyan-400">Network Engineer &amp; Lab Repository</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="protectionBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          Anti-Copy Aktif
+        </span>
+        <button id="toggleAdminBtn" onclick="toggleAdminMode()" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-gray-700 bg-gray-800/80 hover:bg-gray-700 text-gray-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
+          <span id="adminBtnText">Mode Kelola Lab</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-10 pb-6">
+    <div class="rounded-2xl border border-gray-800 bg-gradient-to-br from-gray-900/90 via-[#0f172a]/90 to-gray-900/90 p-6 sm:p-8 shadow-xl relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
+            <span>NET-DOC v2.1</span>
+            <span>•</span>
+            <span>Protected Knowledge Base</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Dokumentasi Topologi, Konfigurasi CLI &amp; Network Monitoring
+          </h2>
+          <p class="text-sm sm:text-base text-gray-400 leading-relaxed">
+            Arsip pribadi kegiatan lab jaringan komputer, simulasi multi-AS routing, keamanan firewall, dan pemantauan infrastruktur real-time. Seluruh catatan dilindungi dari penyalinan langsung.
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded-md bg-gray-800/90 border border-gray-700/80 text-xs font-mono text-gray-300">Cisco Packet Tracer</span>
+            <span class="px-2.5 py-1 rounded-md bg-gray-800/90 border border-gray-700/80 text-xs font-mono text-gray-300">OSPF / EIGRP / eBGP</span>
+            <span class="px-2.5 py-1 rounded-md bg-gray-800/90 border border-gray-700/80 text-xs font-mono text-gray-300">VLAN &amp; Inter-VLAN</span>
+            <span class="px-2.5 py-1 rounded-md bg-gray-800/90 border border-gray-700/80 text-xs font-mono text-gray-300">Cisco ASA Firewall</span>
+            <span class="px-2.5 py-1 rounded-md bg-gray-800/90 border border-gray-700/80 text-xs font-mono text-gray-300">Zabbix NMS</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 shrink-0">
+          <div class="p-4 rounded-xl bg-gray-950/70 border border-gray-800 text-center">
+            <div id="totalNotesCount" class="text-2xl font-bold font-mono text-cyan-400">0</div>
+            <div class="text-xs text-gray-400 mt-1">Total Catatan Lab</div>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-950/70 border border-gray-800 text-center">
+            <div class="text-2xl font-bold font-mono text-emerald-400">100%</div>
+            <div class="text-xs text-gray-400 mt-1">Anti-Copy Guard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin / Upload Panel (Hidden by Default) -->
+  <section id="adminPanel" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 pb-8">
+    <div class="rounded-2xl border border-cyan-500/40 bg-gray-900/95 p-6 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-5 border-b border-gray-800">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+            Tambah / Kelola Catatan Lab Jaringan
+          </h3>
+          <p class="text-xs text-gray-400 mt-0.5">Unggah catatan konfigurasi, gambar topologi, atau tautan PDF/Google Drive tanpa mengizinkan copy-paste pengunjung.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportData()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-gray-800 hover:bg-gray-700 text-cyan-300 border border-gray-700 transition">
+            Export JSON
+          </button>
+          <label class="px-3 py-1.5 rounded-lg text-xs font-mono bg-gray-800 hover:bg-gray-700 text-emerald-300 border border-gray-700 transition cursor-pointer">
+            Import JSON
+            <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importData(event)" />
+          </label>
+          <button onclick="resetToEmbedded()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-gray-800 hover:bg-red-950/60 text-gray-400 hover:text-red-300 border border-gray-700 transition" title="Kembalikan ke data bawaan">
+            Reset Default
+          </button>
+        </div>
+      </div>
+
+      <form id="noteForm" onsubmit="saveNote(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="editNoteId" value="" />
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Judul Lab / Kegiatan *</label>
+          <input type="text" id="noteTitle" required placeholder="Contoh: Konfigurasi Super Lab 1" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Kategori Topik *</label>
+          <select id="noteCategory" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <option value="Cisco Packet Tracer">Cisco Packet Tracer</option>
+            <option value="Routing (OSPF / EIGRP / BGP)">Routing (OSPF / EIGRP / BGP)</option>
+            <option value="Switching & VLAN">Switching &amp; VLAN</option>
+            <option value="Network Security & ASA Firewall">Network Security &amp; ASA Firewall</option>
+            <option value="Zabbix Monitoring">Zabbix Monitoring</option>
+            <option value="Server & Linux Networking">Server &amp; Linux Networking</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Tags / Protokol (pisahkan dengan koma)</label>
+          <input type="text" id="noteTags" placeholder="VLAN, Trunking, OSPF, RIPv2, EIGRP, DNS" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Tanggal Kegiatan</label>
+          <input type="text" id="noteDate" placeholder="04 Desember 2026" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Link Embed PDF / Google Drive (Opsional)</label>
+          <input type="url" id="notePdfUrl" placeholder="https://drive.google.com/file/d/.../view atau link folder Drive" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Link Gambar Topologi (Opsional)</label>
+          <input type="url" id="noteImageUrl" placeholder="https://... (URL gambar topologi)" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Isi Catatan / Perintah CLI / Penjelasan Topologi *</label>
+          <textarea id="noteContent" rows="6" required placeholder="Tempelkan catatan dari Word atau perintah konfigurasi CLI Cisco di sini..." class="w-full px-3.5 py-2.5 rounded-lg bg-gray-950 border border-gray-700 text-sm font-mono text-gray-200 focus:outline-none focus:border-cyan-500"></textarea>
+        </div>
+
+        <div class="md:col-span-2 flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="resetForm()" class="px-4 py-2 rounded-lg text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 transition">
+            Batal / Bersihkan
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-gray-950 shadow-lg shadow-cyan-500/20 transition">
+            Simpan Catatan
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Filter & Search Bar -->
+  <section class="max-w-6xl mx-auto w-full px-4 sm:px-6 pb-6">
+    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div class="relative flex-1 max-w-md">
+        <svg class="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="searchInput" oninput="renderNotes()" placeholder="Cari judul lab, protokol (OSPF, VLAN, DNS)..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-gray-900/90 border border-gray-800 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500/60" />
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+        <select id="categoryFilter" onchange="renderNotes()" class="px-3.5 py-2 rounded-xl bg-gray-900/90 border border-gray-800 text-xs sm:text-sm text-gray-300 focus:outline-none focus:border-cyan-500/60">
+          <option value="ALL">Semua Kategori</option>
+          <option value="Cisco Packet Tracer">Cisco Packet Tracer</option>
+          <option value="Routing (OSPF / EIGRP / BGP)">Routing (OSPF / EIGRP / BGP)</option>
+          <option value="Switching & VLAN">Switching &amp; VLAN</option>
+          <option value="Network Security & ASA Firewall">Network Security &amp; ASA Firewall</option>
+          <option value="Zabbix Monitoring">Zabbix Monitoring</option>
+          <option value="Server & Linux Networking">Server &amp; Linux Networking</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notes Grid -->
+  <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 pb-16 flex-1">
+    <div id="notesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-5">
+      <!-- Cards injected via JS -->
+    </div>
+    <div id="emptyState" class="hidden text-center py-16 border border-dashed border-gray-800 rounded-2xl">
+      <p class="text-gray-400 text-sm">Tidak ada catatan lab yang sesuai dengan pencarian.</p>
+    </div>
+  </main>
+
+  <!-- Protected Reader Modal -->
+  <div id="readerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-[#0d1322] border border-gray-700/90 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between gap-4 bg-gray-900/90 z-30">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-1">
+            <span id="modalCategory">Kategori</span>
+            <span>•</span>
+            <span id="modalDate" class="text-gray-400">Tanggal</span>
+          </div>
+          <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-white truncate">Judul Catatan</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-red-500/10 border border-red-500/20 text-red-300 text-[11px] font-mono">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Copy Disabled
+          </span>
+          <button onclick="closeModal()" class="p-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 transition" title="Tutup">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Protected Body Content -->
+      <div id="protectedContentArea" class="anti-copy relative flex-1 overflow-y-auto p-5 sm:p-7 space-y-6" oncontextmenu="return false;" oncopy="return false;" oncut="return false;" ondragstart="return false;">
+        
+        <!-- Dynamic Watermark Layer -->
+        <div id="watermarkContainer" class="watermark-overlay"></div>
+
+        <!-- Tags -->
+        <div id="modalTags" class="flex flex-wrap gap-1.5 relative z-10"></div>
+
+        <!-- Topology Image (if any) -->
+        <div id="modalImageWrapper" class="hidden relative z-10 rounded-xl overflow-hidden border border-gray-800 bg-gray-950">
+          <div class="relative">
+            <img id="modalImage" src="" alt="Topologi Jaringan" class="w-full max-h-96 object-contain mx-auto pointer-events-none" />
+            <div class="absolute inset-0 bg-transparent"></div>
+          </div>
+        </div>
+
+        <!-- Embedded PDF / Google Drive (if any) -->
+        <div id="modalPdfWrapper" class="hidden relative z-10 space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono text-gray-400">
+            <span>Lampiran Dokumen / File Lab (Mode Baca Terproteksi)</span>
+            <span class="text-emerald-400">Direct Download Hidden</span>
+          </div>
+          <div class="relative w-full h-[460px] rounded-xl overflow-hidden border border-gray-800 bg-gray-950">
+            <!-- Overlay blocker on top-right pop-out button of Google Drive embed -->
+            <div class="absolute top-0 right-0 w-16 h-14 z-20 bg-transparent" title="Pop-out dinonaktifkan"></div>
+            <iframe id="modalPdfFrame" src="" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+        </div>
+
+        <!-- Text / CLI Note Content -->
+        <div class="relative z-10">
+          <div class="text-xs font-mono text-gray-400 mb-2 flex items-center justify-between">
+            <span>DOKUMENTASI &amp; KONFIGURASI LAB</span>
+            <span>© Muhamad Farhan Mubarok</span>
+          </div>
+          <div id="modalBodyText" class="p-4 sm:p-5 rounded-xl bg-gray-950/90 border border-gray-800/90 font-mono text-xs sm:text-sm text-gray-200 whitespace-pre-wrap leading-relaxed"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 border-t border-gray-800 bg-gray-900/90 flex items-center justify-between text-xs text-gray-400 z-30">
+        <span>Hak Cipta © 2026 Muhamad Farhan Mubarok</span>
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-medium transition">
+          Tutup Catatan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 px-4 py-2.5 rounded-xl bg-gray-900 border border-cyan-500/50 text-xs font-mono text-cyan-300 shadow-xl">
+    Pesan notifikasi
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800/80 py-6 text-center text-xs text-gray-500">
+    <div class="max-w-6xl mx-auto px-4">
+      <p>© 2026 <span class="text-gray-300 font-medium">Muhamad Farhan Mubarok</span> — Network Engineering Portfolio &amp; Protected Lab Repository.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Data Permanen Tertanam (Termasuk Konfigurasi Super Lab 1)
+    const EMBEDDED_NOTES = [
+  {
+    "id": "lab-1796394278634",
+    "title": "Konfigurasi Super Lab 1",
+    "category": "Cisco Packet Tracer",
+    "tags": [
+      "VLAN",
+      "Trunking",
+      "Encapsulation",
+      "Virtual Interface",
+      "Routing OSPF",
+      "Routing RIPv2",
+      "Routing EIGRP",
+      "Redistribution",
+      "InterVLAN",
+      "DNS"
+    ],
+    "date": "04 Desember 2026",
+    "pdfUrl": "https://drive.google.com/drive/folders/1atWOK-eE-gi8EL4Fgbsm-QYqtZqXw4vR?usp=sharing",
+    "imageUrl": "",
+    "content": "Semua lengkap berada pada file"
+  },
+  {
+    "id": "lab-1",
+    "title": "Multi-AS Routing Lab: OSPF, EIGRP & eBGP Redistribution",
+    "category": "Routing (OSPF / EIGRP / BGP)",
+    "tags": [
+      "OSPF",
+      "EIGRP",
+      "eBGP",
+      "Route Redistribution",
+      "Cisco IOS"
+    ],
+    "date": "02 Desember 2026",
+    "imageUrl": "",
+    "pdfUrl": "",
+    "content": "1. OBJEKTIF LABORATORIUM\nMenghubungkan tiga Autonomous System (AS) yang menjalankan protokol routing berbeda:\n- AS 65001 (Core Enterprise): Menggunakan OSPF Multi-Area (Area 0 & Area 10).\n- AS 65002 (Branch Office): Menggunakan EIGRP AS 100.\n- AS 65003 (ISP / External Peer): Menggunakan eBGP AS 65003.\n\n2. KONFIGURASI REDISTRIBUTION PADA BORDER ROUTER (R-BORDER-01)\n! Masuk ke proses OSPF dan redistribusi EIGRP dengan metric-type 1\nrouter ospf 1\n router-id 1.1.1.1\n network 10.10.0.0 0.0.255.255 area 0\n redistribute eigrp 100 subnets metric-type 1\n redistribute bgp 65001 subnets\n\n! Masuk ke proses EIGRP dan redistribusi OSPF menggunakan seed metric\nrouter eigrp 100\n no auto-summary\n network 172.16.0.0 0.0.255.255\n redistribute ospf 1 metric 10000 100 255 1 1500\n\n! Konfigurasi eBGP Peering menuju ISP\nrouter bgp 65001\n bgp log-neighbor-changes\n neighbor 203.0.113.2 remote-as 65003\n network 10.10.10.0 mask 255.255.255.0\n\n3. VERIFIKASI & TROUBLESHOOTING\n- Menjalankan perintah 'show ip route' pada router cabang untuk memastikan rute eksternal (O E1 & D EX) terpasang tanpa routing loop.\n- Melakukan pengujian konektivitas end-to-end dengan 'ping' dan 'traceroute' antar loopback interface."
+  },
+  {
+    "id": "lab-2",
+    "title": "Monitoring Traffic & Kesehatan Perangkat Jaringan dengan Zabbix",
+    "category": "Zabbix Monitoring",
+    "tags": [
+      "Zabbix 7.0",
+      "SNMPv3",
+      "ICMP Ping",
+      "Network Monitoring",
+      "Alerting"
+    ],
+    "date": "25 November 2026",
+    "imageUrl": "",
+    "pdfUrl": "",
+    "content": "1. ARSITEKTUR MONITORING\nImplementasi Zabbix Server berbasis Ubuntu 24.04 LTS untuk memantau utilisasi bandwidth, CPU load, suhu perangkat, serta status interface Up/Down pada router Cisco dan switch distribusi secara real-time menggunakan protokol SNMPv3 (AuthPriv).\n\n2. KONFIGURASI SNMPv3 PADA CISCO ROUTER\n! Membuat SNMP View, Group, dan User dengan enkripsi AES-128 & SHA\nsnmp-server view ZABBIX-VIEW iso included\nsnmp-server group ZABBIX-GRP v3 priv read ZABBIX-VIEW\nsnmp-server user zabbixadmin ZABBIX-GRP v3 auth sha AuthPassFarhan2026 priv aes 128 PrivPassFarhan2026\nsnmp-server location Data-Center-Rak-A02\nsnmp-server contact Muhamad Farhan Mubarok\n\n3. KONFIGURASI TEMPLATE & TRIGGER DI ZABBIX\n- Menambahkan Host baru pada Zabbix Web Frontend dengan interface SNMP port 161.\n- Menerapkan template resmi 'Cisco IOS by SNMP'.\n- Mengatur Trigger kustom apabila utilisasi bandwidth interface uplink melebihi 85% selama 5 menit berturut-turut dan mengirimkan notifikasi otomatis ke Telegram Bot NOC."
+  },
+  {
+    "id": "lab-3",
+    "title": "Segmentasi Jaringan Perusahaan: Inter-VLAN Routing & Cisco ASA Firewall",
+    "category": "Network Security & ASA Firewall",
+    "tags": [
+      "VLAN",
+      "Router-on-a-Stick",
+      "Cisco ASA 5506",
+      "ACL",
+      "NAT"
+    ],
+    "date": "14 November 2026",
+    "imageUrl": "",
+    "pdfUrl": "",
+    "content": "1. PEMBAGIAN SEGMENTASI VLAN\n- VLAN 10 (MGMT_INFRA) : 192.168.10.0/24\n- VLAN 20 (STAFF_CORP) : 192.168.20.0/24\n- VLAN 30 (GUEST_WIFI) : 192.168.30.0/24\n- VLAN 99 (NATIVE_TRUNK): 192.168.99.0/24\n\n2. KEBIJAKAN KEAMANAN CISCO ASA FIREWALL\n- Security Level Interface INSIDE (LAN): 100\n- Security Level Interface DMZ (Web Server): 50\n- Security Level Interface OUTSIDE (Internet): 0\n\n! Konfigurasi Dynamic PAT untuk akses internet karyawan\nobject network OBJ-LAN-CORP\n subnet 192.168.20.0 255.255.255.0\n nat (INSIDE,OUTSIDE) dynamic interface\n\n! Membatasi VLAN 30 (Guest) agar tidak dapat mengakses subnet internal\naccess-list ACL-GUEST-RESTRICT extended deny ip 192.168.30.0 255.255.255.0 192.168.0.0 255.255.0.0\naccess-list ACL-GUEST-RESTRICT extended permit ip any any"
+  }
+];
+
+    const STORAGE_KEY = 'farhan_network_notes_v2';
+    let notes = [];
+    let isAdminMode = false;
+
+    function init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          notes = JSON.parse(saved);
+        } catch (e) {
+          notes = [...EMBEDDED_NOTES];
+        }
+      } else {
+        notes = [...EMBEDDED_NOTES];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      }
+      renderNotes();
+      setupSecurityGuards();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function toggleAdminMode() {
+      isAdminMode = !isAdminMode;
+      const panel = document.getElementById('adminPanel');
+      const btnText = document.getElementById('adminBtnText');
+      const btn = document.getElementById('toggleAdminBtn');
+
+      if (isAdminMode) {
+        panel.classList.remove('hidden');
+        btnText.textContent = 'Tutup Mode Kelola';
+        btn.classList.add('border-cyan-500', 'text-cyan-300');
+      } else {
+        panel.classList.add('hidden');
+        btnText.textContent = 'Mode Kelola Lab';
+        btn.classList.remove('border-cyan-500', 'text-cyan-300');
+        resetForm();
+      }
+      renderNotes();
+    }
+
+    function formatDriveOrPdfUrl(url) {
+      if (!url) return '';
+      // Hapus suffix /preview ganda jika user menempel URL yang sudah ada /preview di belakang folder
+      let cleanUrl = url.replace(/\/preview$/, '');
+
+      // Cek apakah link folder Google Drive: https://drive.google.com/drive/folders/FOLDER_ID...
+      const folderMatch = cleanUrl.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch && folderMatch[1]) {
+        return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
+      }
+
+      // Cek apakah link file Google Drive: https://drive.google.com/file/d/FILE_ID/view...
+      const fileMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch && fileMatch[1]) {
+        return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+      }
+
+      // Jika PDF langsung, tambahkan parameter sembunyikan toolbar
+      if (cleanUrl.toLowerCase().endsWith('.pdf')) {
+        return `${cleanUrl}#toolbar=0&navpanes=0&scrollbar=0`;
+      }
+      return cleanUrl;
+    }
+
+    function renderNotes() {
+      const grid = document.getElementById('notesGrid');
+      const emptyState = document.getElementById('emptyState');
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const category = document.getElementById('categoryFilter').value;
+
+      document.getElementById('totalNotesCount').textContent = notes.length;
+
+      const filtered = notes.filter(note => {
+        const matchCat = category === 'ALL' || note.category === category;
+        const matchText =
+          note.title.toLowerCase().includes(query) ||
+          note.content.toLowerCase().includes(query) ||
+          (note.tags && note.tags.some(t => t.toLowerCase().includes(query)));
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      filtered.forEach(note => {
+        const tagsHtml = (note.tags || [])
+          .map(tag => `<span class="px-2 py-0.5 rounded bg-gray-800/90 border border-gray-700/70 text-[11px] font-mono text-cyan-300">${escapeHtml(tag)}</span>`)
+          .join('');
+
+        const hasAttachment = note.pdfUrl
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">📎 File / Drive</span>`
+          : '';
+
+        const adminActions = isAdminMode
+          ? `<div class="flex items-center gap-2 pt-3 mt-3 border-t border-gray-800/80" onclick="event.stopPropagation()">
+              <button onclick="editNote('${note.id}')" class="px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 text-xs font-mono border border-cyan-500/30 transition">Edit</button>
+              <button onclick="deleteNote('${note.id}')" class="px-2.5 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-red-300 text-xs font-mono border border-red-500/30 transition">Hapus</button>
+            </div>`
+          : '';
+
+        const card = document.createElement('article');
+        card.className = 'group rounded-2xl border border-gray-800/90 bg-gray-900/75 hover:bg-gray-900 hover:border-cyan-500/50 p-5 transition-all cursor-pointer flex flex-col justify-between shadow-lg';
+        card.onclick = () => openReaderModal(note.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 text-xs font-mono mb-2.5">
+              <span class="text-cyan-400 truncate">${escapeHtml(note.category)}</span>
+              <span class="text-gray-500 shrink-0">${escapeHtml(note.date)}</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-cyan-300 transition mb-2">
+              ${escapeHtml(note.title)}
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-400 line-clamp-2 mb-3.5 leading-relaxed">
+              ${escapeHtml(note.content)}
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${hasAttachment}
+              ${tagsHtml}
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-800/60 text-xs text-gray-400 group-hover:text-cyan-300 transition">
+              <span class="font-mono flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Baca Terproteksi
+              </span>
+              <span>Buka &rarr;</span>
+            </div>
+            ${adminActions}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openReaderModal(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      document.getElementById('modalCategory').textContent = note.category;
+      document.getElementById('modalDate').textContent = note.date;
+      document.getElementById('modalTitle').textContent = note.title;
+      document.getElementById('modalBodyText').textContent = note.content;
+
+      // Render tags
+      const tagsContainer = document.getElementById('modalTags');
+      tagsContainer.innerHTML = (note.tags || [])
+        .map(tag => `<span class="px-2.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20 text-xs font-mono text-cyan-300">#${escapeHtml(tag)}</span>`)
+        .join('');
+
+      // Render Image if available
+      const imgWrapper = document.getElementById('modalImageWrapper');
+      const imgEl = document.getElementById('modalImage');
+      if (note.imageUrl && note.imageUrl.trim() !== '') {
+        imgEl.src = note.imageUrl.trim();
+        imgWrapper.classList.remove('hidden');
+      } else {
+        imgWrapper.classList.add('hidden');
+        imgEl.src = '';
+      }
+
+      // Render PDF / Drive Embed if available
+      const pdfWrapper = document.getElementById('modalPdfWrapper');
+      const pdfFrame = document.getElementById('modalPdfFrame');
+      if (note.pdfUrl && note.pdfUrl.trim() !== '') {
+        pdfFrame.src = formatDriveOrPdfUrl(note.pdfUrl.trim());
+        pdfWrapper.classList.remove('hidden');
+      } else {
+        pdfWrapper.classList.add('hidden');
+        pdfFrame.src = '';
+      }
+
+      // Generate Dynamic Watermark
+      const wmContainer = document.getElementById('watermarkContainer');
+      wmContainer.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const span = document.createElement('span');
+        span.className = 'watermark-text';
+        span.textContent = '© Muhamad Farhan Mubarok • Protected Network Notes';
+        wmContainer.appendChild(span);
+      }
+
+      document.getElementById('readerModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('readerModal').classList.add('hidden');
+      document.getElementById('modalPdfFrame').src = '';
+      document.body.style.overflow = '';
+    }
+
+    function saveNote(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editNoteId').value;
+      const title = document.getElementById('noteTitle').value.trim();
+      const category = document.getElementById('noteCategory').value;
+      const tagsRaw = document.getElementById('noteTags').value;
+      const dateInput = document.getElementById('noteDate').value.trim();
+      const pdfUrl = document.getElementById('notePdfUrl').value.trim();
+      const imageUrl = document.getElementById('noteImageUrl').value.trim();
+      const content = document.getElementById('noteContent').value;
+
+      const tags = tagsRaw
+        .split(',')
+        .map(t => t.trim())
+        .filter(t => t.length > 0);
+
+      const dateStr = dateInput || new Date().toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      if (editId) {
+        const idx = notes.findIndex(n => n.id === editId);
+        if (idx !== -1) {
+          notes[idx] = { ...notes[idx], title, category, tags, date: dateStr, pdfUrl, imageUrl, content };
+        }
+        showToast('Catatan lab berhasil diperbarui!');
+      } else {
+        const newNote = {
+          id: 'lab-' + Date.now(),
+          title,
+          category,
+          tags,
+          date: dateStr,
+          pdfUrl,
+          imageUrl,
+          content
+        };
+        notes.unshift(newNote);
+        showToast('Catatan lab baru berhasil disimpan!');
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      resetForm();
+      renderNotes();
+    }
+
+    function editNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      document.getElementById('editNoteId').value = note.id;
+      document.getElementById('noteTitle').value = note.title;
+      document.getElementById('noteCategory').value = note.category;
+      document.getElementById('noteTags').value = (note.tags || []).join(', ');
+      document.getElementById('noteDate').value = note.date;
+      document.getElementById('notePdfUrl').value = note.pdfUrl || '';
+      document.getElementById('noteImageUrl').value = note.imageUrl || '';
+      document.getElementById('noteContent').value = note.content;
+
+      document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function deleteNote(id) {
+      if (!confirm('Hapus catatan lab ini?')) return;
+      notes = notes.filter(n => n.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      renderNotes();
+      showToast('Catatan berhasil dihapus.');
+    }
+
+    function resetForm() {
+      document.getElementById('noteForm').reset();
+      document.getElementById('editNoteId').value = '';
+    }
+
+    function resetToEmbedded() {
+      if (!confirm('Kembalikan daftar catatan ke versi bawaan yang tertanam di kode?')) return;
+      notes = [...EMBEDDED_NOTES];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      renderNotes();
+      showToast('Data dikembalikan ke versi bawaan.');
+    }
+
+    function exportData() {
+      const dataStr = JSON.stringify(notes, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `farhan-network-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh.');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported)) {
+            notes = imported;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            renderNotes();
+            showToast('Data catatan berhasil diimpor!');
+          } else {
+            alert('Format file JSON tidak valid.');
+          }
+        } catch (err) {
+          alert('Gagal membaca file JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Security Guards saat Reader Modal terbuka
+    function setupSecurityGuards() {
+      document.addEventListener('keydown', function(e) {
+        const modalOpen = !document.getElementById('readerModal').classList.contains('hidden');
+        if (!modalOpen) return;
+
+        if (e.key === 'Escape') {
+          closeModal();
+          return;
+        }
+
+        // Blokir Ctrl+C, Ctrl+U, Ctrl+S, Ctrl+P, Ctrl+A
+        if ((e.ctrlKey || e.metaKey) && ['c', 'u', 's', 'p', 'a', 'x'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          showToast('Proteksi Aktif: Penyalinan konten dinonaktifkan.');
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
