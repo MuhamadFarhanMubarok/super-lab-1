@@ -127,7 +127,7 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-3 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
-            <span>NET-DOC v2.3</span>
+            <span>NET-DOC v2.4</span>
             <span>•</span>
             <span>Protected Knowledge Base</span>
           </div>
@@ -216,7 +216,7 @@
 
         <div>
           <label class="block text-xs font-medium text-gray-300 mb-1.5">Link Embed PDF / Google Drive (Opsional)</label>
-          <input type="url" id="notePdfUrl" placeholder="https://drive.google.com/file/d/.../view atau link folder Drive" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
+          <input type="url" id="notePdfUrl" placeholder="https://drive.google.com/file/d/.../view" class="w-full px-3.5 py-2 rounded-lg bg-gray-950 border border-gray-700 text-sm text-white focus:outline-none focus:border-cyan-500" />
         </div>
 
         <div>
@@ -292,7 +292,7 @@
 
   <!-- Protected Reader Modal -->
   <div id="readerModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-    <div class="bg-[#0d1322] border border-gray-700/90 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden relative">
+    <div class="bg-[#0d1322] border border-gray-700/90 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden relative">
       
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-gray-800 flex items-center justify-between gap-4 bg-gray-900/90 z-30">
@@ -332,15 +332,16 @@
           </div>
         </div>
 
-        <!-- Embedded PDF / Google Drive (if any) -->
+        <!-- Embedded PDF / Google Drive (Direct Viewer) -->
         <div id="modalPdfWrapper" class="hidden relative z-10 space-y-2">
           <div class="flex items-center justify-between text-xs font-mono text-gray-400">
-            <span>Lampiran Dokumen / File Lab (Mode Baca Terproteksi)</span>
+            <span>Dokumen PDF Lab (Mode Baca Langsung Terproteksi)</span>
             <span class="text-emerald-400">Direct Download Hidden</span>
           </div>
-          <div class="relative w-full h-[460px] rounded-xl overflow-hidden border border-gray-800 bg-gray-950">
-            <div class="absolute top-0 right-0 w-16 h-14 z-20 bg-transparent" title="Pop-out dinonaktifkan"></div>
-            <iframe id="modalPdfFrame" src="" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin"></iframe>
+          <div class="relative w-full h-[540px] rounded-xl overflow-hidden border border-gray-800 bg-gray-950">
+            <!-- Overlay blocker on top-right pop-out button of Google Drive PDF preview -->
+            <div class="absolute top-0 right-0 w-20 h-16 z-20 bg-transparent" title="Pop-out dinonaktifkan"></div>
+            <iframe id="modalPdfFrame" src="" class="w-full h-full border-0" allow="autoplay"></iframe>
           </div>
         </div>
 
@@ -380,7 +381,7 @@
     // PIN ADMIN DEFAULT: "farhan2026"
     const ADMIN_PIN_HASH = "e6a7c87f245420389f5c6368952908c7a368a431926384846d307f4c9a120c3b";
 
-    // Data Permanen Tertanam
+    // Data Permanen Tertanam (Direct PDF File URL)
     const EMBEDDED_NOTES = [
   {
     "id": "lab-1796394278634",
@@ -399,13 +400,13 @@
       "DNS"
     ],
     "date": "04 Desember 2026",
-    "pdfUrl": "https://drive.google.com/drive/folders/1atWOK-eE-gi8EL4Fgbsm-QYqtZqXw4vR?usp=sharing",
+    "pdfUrl": "https://drive.google.com/file/d/1CfiL1V_cx92YQlIZKHBjda0uuKGIAZso/view?usp=sharing",
     "imageUrl": "",
     "content": "Semua lengkap berada pada file"
   }
 ];
 
-    const STORAGE_KEY = 'farhan_network_notes_v3';
+    const STORAGE_KEY = 'farhan_network_notes_v4';
     let notes = [];
     let isAdminMode = false;
     let logoClickCount = 0;
@@ -498,14 +499,16 @@
       if (!url) return '';
       let cleanUrl = url.replace(/\/preview$/, '');
 
-      const folderMatch = cleanUrl.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/);
-      if (folderMatch && folderMatch[1]) {
-        return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
-      }
-
+      // Link file Google Drive langsung: https://drive.google.com/file/d/FILE_ID/view...
       const fileMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (fileMatch && fileMatch[1]) {
         return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+      }
+
+      // Link folder Google Drive (fallback jika masih menggunakan folder)
+      const folderMatch = cleanUrl.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch && folderMatch[1]) {
+        return `https://drive.google.com/embeddedfolderview?id=${folderMatch[1]}#list`;
       }
 
       if (cleanUrl.toLowerCase().endsWith('.pdf')) {
@@ -545,7 +548,7 @@
           .join('');
 
         const hasAttachment = note.pdfUrl
-          ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">📎 File / Drive</span>`
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">📄 PDF Terlampir</span>`
           : '';
 
         const adminActions = isAdminMode
@@ -582,7 +585,7 @@
                 <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 Baca Terproteksi
               </span>
-              <span>Buka &rarr;</span>
+              <span>Buka PDF &rarr;</span>
             </div>
             ${adminActions}
           </div>
