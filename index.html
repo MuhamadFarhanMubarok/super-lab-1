@@ -127,7 +127,7 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="space-y-3 max-w-2xl">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-mono">
-            <span>NET-DOC v2.2</span>
+            <span>NET-DOC v2.3</span>
             <span>•</span>
             <span>Protected Knowledge Base</span>
           </div>
@@ -377,82 +377,35 @@
   </footer>
 
   <script>
-    // HASH SHA-256 UNTUK PIN ADMIN DEFAULT: "farhan2026"
+    // PIN ADMIN DEFAULT: "farhan2026"
     const ADMIN_PIN_HASH = "e6a7c87f245420389f5c6368952908c7a368a431926384846d307f4c9a120c3b";
 
+    // Data Permanen Tertanam
     const EMBEDDED_NOTES = [
-      {
-        "id": "lab-1796394278634",
-        "title": "Konfigurasi Super Lab 1",
-        "category": "Cisco Packet Tracer",
-        "tags": [
-          "VLAN",
-          "Trunking",
-          "Encapsulation",
-          "Virtual Interface",
-          "Routing OSPF",
-          "Routing RIPv2",
-          "Routing EIGRP",
-          "Redistribution",
-          "InterVLAN",
-          "DNS"
-        ],
-        "date": "04 Desember 2026",
-        "pdfUrl": "https://drive.google.com/drive/folders/1atWOK-eE-gi8EL4Fgbsm-QYqtZqXw4vR?usp=sharing",
-        "imageUrl": "",
-        "content": "Semua lengkap berada pada file"
-      },
-      {
-        "id": "lab-1",
-        "title": "Multi-AS Routing Lab: OSPF, EIGRP & eBGP Redistribution",
-        "category": "Routing (OSPF / EIGRP / BGP)",
-        "tags": [
-          "OSPF",
-          "EIGRP",
-          "eBGP",
-          "Route Redistribution",
-          "Cisco IOS"
-        ],
-        "date": "02 Desember 2026",
-        "imageUrl": "",
-        "pdfUrl": "",
-        "content": "1. OBJEKTIF LABORATORIUM\nMenghubungkan tiga Autonomous System (AS) yang menjalankan protokol routing berbeda:\n- AS 65001 (Core Enterprise): Menggunakan OSPF Multi-Area (Area 0 & Area 10).\n- AS 65002 (Branch Office): Menggunakan EIGRP AS 100.\n- AS 65003 (ISP / External Peer): Menggunakan eBGP AS 65003.\n\n2. KONFIGURASI REDISTRIBUTION PADA BORDER ROUTER (R-BORDER-01)\n! Masuk ke proses OSPF dan redistribusi EIGRP dengan metric-type 1\nrouter ospf 1\n router-id 1.1.1.1\n network 10.10.0.0 0.0.255.255 area 0\n redistribute eigrp 100 subnets metric-type 1\n redistribute bgp 65001 subnets\n\n! Masuk ke proses EIGRP dan redistribusi OSPF menggunakan seed metric\nrouter eigrp 100\n no auto-summary\n network 172.16.0.0 0.0.255.255\n redistribute ospf 1 metric 10000 100 255 1 1500\n\n! Konfigurasi eBGP Peering menuju ISP\nrouter bgp 65001\n bgp log-neighbor-changes\n neighbor 203.0.113.2 remote-as 65003\n network 10.10.10.0 mask 255.255.255.0\n\n3. VERIFIKASI & TROUBLESHOOTING\n- Menjalankan perintah 'show ip route' pada router cabang untuk memastikan rute eksternal (O E1 & D EX) terpasang tanpa routing loop.\n- Melakukan pengujian konektivitas end-to-end dengan 'ping' dan 'traceroute' antar loopback interface."
-      },
-      {
-        "id": "lab-2",
-        "title": "Monitoring Traffic & Kesehatan Perangkat Jaringan dengan Zabbix",
-        "category": "Zabbix Monitoring",
-        "tags": [
-          "Zabbix 7.0",
-          "SNMPv3",
-          "ICMP Ping",
-          "Network Monitoring",
-          "Alerting"
-        ],
-        "date": "25 November 2026",
-        "imageUrl": "",
-        "pdfUrl": "",
-        "content": "1. ARSITEKTUR MONITORING\nImplementasi Zabbix Server berbasis Ubuntu 24.04 LTS untuk memantau utilisasi bandwidth, CPU load, suhu perangkat, serta status interface Up/Down pada router Cisco dan switch distribusi secara real-time menggunakan protokol SNMPv3 (AuthPriv).\n\n2. KONFIGURASI SNMPv3 PADA CISCO ROUTER\n! Membuat SNMP View, Group, dan User dengan enkripsi AES-128 & SHA\nsnmp-server view ZABBIX-VIEW iso included\nsnmp-server group ZABBIX-GRP v3 priv read ZABBIX-VIEW\nsnmp-server user zabbixadmin ZABBIX-GRP v3 auth sha AuthPassFarhan2026 priv aes 128 PrivPassFarhan2026\nsnmp-server location Data-Center-Rak-A02\nsnmp-server contact Muhamad Farhan Mubarok\n\n3. KONFIGURASI TEMPLATE & TRIGGER DI ZABBIX\n- Menambahkan Host baru pada Zabbix Web Frontend dengan interface SNMP port 161.\n- Menerapkan template resmi 'Cisco IOS by SNMP'.\n- Mengatur Trigger kustom apabila utilisasi bandwidth interface uplink melebihi 85% selama 5 menit berturut-turut dan mengirimkan notifikasi otomatis ke Telegram Bot NOC."
-      },
-      {
-        "id": "lab-3",
-        "title": "Segmentasi Jaringan Perusahaan: Inter-VLAN Routing & Cisco ASA Firewall",
-        "category": "Network Security & ASA Firewall",
-        "tags": [
-          "VLAN",
-          "Router-on-a-Stick",
-          "Cisco ASA 5506",
-          "ACL",
-          "NAT"
-        ],
-        "date": "14 November 2026",
-        "imageUrl": "",
-        "pdfUrl": "",
-        "content": "1. PEMBAGIAN SEGMENTASI VLAN\n- VLAN 10 (MGMT_INFRA) : 192.168.10.0/24\n- VLAN 20 (STAFF_CORP) : 192.168.20.0/24\n- VLAN 30 (GUEST_WIFI) : 192.168.30.0/24\n- VLAN 99 (NATIVE_TRUNK): 192.168.99.0/24\n\n2. KEBIJAKAN KEAMANAN CISCO ASA FIREWALL\n- Security Level Interface INSIDE (LAN): 100\n- Security Level Interface DMZ (Web Server): 50\n- Security Level Interface OUTSIDE (Internet): 0\n\n! Konfigurasi Dynamic PAT untuk akses internet karyawan\nobject network OBJ-LAN-CORP\n subnet 192.168.20.0 255.255.255.0\n nat (INSIDE,OUTSIDE) dynamic interface\n\n! Membatasi VLAN 30 (Guest) agar tidak dapat mengakses subnet internal\naccess-list ACL-GUEST-RESTRICT extended deny ip 192.168.30.0 255.255.255.0 192.168.0.0 255.255.0.0\naccess-list ACL-GUEST-RESTRICT extended permit ip any any"
-      }
-    ];
+  {
+    "id": "lab-1796394278634",
+    "title": "Konfigurasi Super Lab 1",
+    "category": "Cisco Packet Tracer",
+    "tags": [
+      "VLAN",
+      "Trunking",
+      "Encapsulation",
+      "Virtual Interface",
+      "Routing OSPF",
+      "Routing RIPv2",
+      "Routing EIGRP",
+      "Redistribution",
+      "InterVLAN",
+      "DNS"
+    ],
+    "date": "04 Desember 2026",
+    "pdfUrl": "https://drive.google.com/drive/folders/1atWOK-eE-gi8EL4Fgbsm-QYqtZqXw4vR?usp=sharing",
+    "imageUrl": "",
+    "content": "Semua lengkap berada pada file"
+  }
+];
 
-    const STORAGE_KEY = 'farhan_network_notes_v2';
+    const STORAGE_KEY = 'farhan_network_notes_v3';
     let notes = [];
     let isAdminMode = false;
     let logoClickCount = 0;
